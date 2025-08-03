@@ -1,0 +1,67 @@
+spring:
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/dev
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:postgres}
+  batch:
+    jdbc:
+      initialize-schema: always
+  cloud:
+    aws:
+      credentials:
+        access-key: noop
+        secret-key: noop
+      endpoint: http://localhost:4566
+
+management:
+  datadog:
+    metrics:
+      export:
+        api-key: ${DATADOG_API_KEY}
+        application-key: ${DATADOG_APP_KEY}
+        uri: ${DATADOG_URI}
+        step: 10s
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+    baggage:
+      correlation:
+        enabled: true
+        fields: [ x-correlationID ]
+      remote-fields: [ x-correlationID ]
+  metrics:
+    enable:
+      all: true
+      jvm: true
+      tags:
+        enabled: true
+      kafka:
+        enabled: true
+        tags:
+          enabled: true
+    distribution:
+      percentiles-histogram:
+        spring:
+          batch: true
+    tags:
+      appplication: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - metrics
+  endpoint:
+    health:
+      show-details: always
+  observations:
+    key-values:
+      my_custom_tag: ${spring.application.name}
+
+
+aws:
+  sqs:
+    queue-event-publisher: "queue-event-publisher"
+    queue-event-callback: "queue-event-callback"
